@@ -39,6 +39,6 @@ Pass means the counts above with zero failures. Anything else: classify it as co
 
 ## Known-unknowns in this workflow
 
-- No headless emulator driver exists; runs are driven by hand or by screen automation `[verify]`.
+- A headless driver now exists (`cidergs-headless`, see L-022 and L-023) and reaches the ORCA shell banner. Driving `compall` and `testall` end to end, on ORCA 2.3.0 B1, is not done yet `[verify]`. Until it is, the user mounts images and reports PASS or FAIL.
 - The README table lists host Grid at 279 checks and device Grid at 304 while claiming "same counts as the host". Reconcile before quoting either number.
 - Images are only self-consistency tested; mount one in GS/OS or read it with an independent ProDOS tool to close this.

@@ -93,7 +93,7 @@ Names and roles only; see `references/sources.md`. Nothing from Apple, Byte Work
 | 1. Build wrappers | `iigs_stage` (wraps `mkorca_src.py`), `iigs_image_build`, `iigs_image_verify`, `iigs_image_list` (wrap `mkprodos.py`) | Scripts already exist and are stable. Low risk, start here. |
 | 2. Lessons store | `iigs_lessons_query(topic)`, `iigs_lessons_add(tag, symptom, cause, fix, source)`; backed by one structured file generated from `gotchas.md` | Lessons exceed what fits comfortably in a skill, or a second project needs them. |
 | 3. Doc and source search | `iigs_toolbox_lookup(tool, function)` returning tool number, call number, header and registers; `iigs_docs_search(query)` over a locally built index of the user's own documentation and 6.0.1 source tree (excerpts only, with file and page) | The local corpora are indexed and a plain `grep` skill step has failed repeatedly. |
-| 4. Emulator driver | `iigs_run(image, commands)` → `{suite, checks, failed, seconds}`; screenshot capture | A headless or scriptable CiderGS (or another emulator) is confirmed. Today runs are manual. |
+| 4. Emulator driver | `iigs_run(image, commands)` → `{suite, checks, failed, seconds}`; screenshot capture | Gate met: `cidergs-headless` prototype works (JSON-lines runner, text and PNG screen reads). Remaining: ORCA 2.3.0 B1 image, suite-count helper, then wrap as `iigs_run`. |
 | 5. Hardware loop | Same tool against a real IIgs via serial or a file-transfer bridge; flips `[emu]` lessons to `[hw]` | A working hardware path exists. |
 
 **Open design questions.**

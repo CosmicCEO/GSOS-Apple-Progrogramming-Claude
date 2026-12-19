@@ -81,6 +81,12 @@ The Shift bit did not arrive with Tab in the emulator (cause not found; it may b
 **L-021 · process · Test image per build.**
 Each build gets a fresh volume (`GSX.SEGn`) from `mkorca_src.py --volume`; the emulator caches writes to an image, so eject the volume before reading saved shell output on the host. A `.po` and a `.2mg` of the same name are different files; save to the one you mounted.
 
+**L-022 · `[emu]` · An agent can run the emulator: `cidergs-headless`.**
+A headless build of the CiderGS/KEGS core (separate repo, local at `/Volumes/Mingus/Developer/cidergs-headless`) boots GS/OS 6.0.x, clicks, types, reads the text page and writes PNG screenshots, driven over JSON lines (`tools/cgh.py`). Verified: System 6.0 disk to Finder, Finder to ProDOS BASIC, `PRINT 2+3` read back as `5`; System Software 6.0.1 Harddisk (`s7d1`) plus the `BYTEWORKS` volume (`s7d2`), double-click `ORCA.Sys16` in the Developer window gives "ORCA/Shell 2.0.6, ORCA/C Disk Version 2.1.0". That is **not** 2.3.0 B1: the update package still has to be applied. No GSX build has been compiled this way yet.
+
+**L-023 · `[emu]` · Emulator speed can silently fall to 1 MHz.**
+In KEGS the right mouse button and F6 cycle the speed mode (Unlimited, 1, 2.8, ZipGS), software clearing the fast bit in `$C036` slows the CPU, and an active disk motor throttles it unless fast-disk emulation is on. `cidergs-headless` defaults to Unlimited (about 1060 simulated MHz measured), re-asserts the mode before every frame and ignores the other slow-downs; check `status.speed_flips_blocked` and `sim_mhz`. Also: ADB mouse button bit 1 (middle) halts the core; the status line "Code: RED" counts ignored halts (2 seen on the 6.0.1 hard disk, also with `--accurate`).
+
 ## Unchecked (do not rely on)
 
 `[verify]` real hardware; Memory Manager use under a long document; speed; a ProDOS image read by an independent tool or by GS/OS itself (the image builder only has self-consistency tests); Print Manager.
