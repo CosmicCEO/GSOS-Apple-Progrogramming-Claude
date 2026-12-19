@@ -80,7 +80,7 @@ Names and roles only; see `references/sources.md`. Nothing from Apple, Byte Work
 - Byte Works, *Toolbox Programming in C* (1992), Lessons 11–12
 - ORCA/C manual; GS/OS Reference; 65816 programming manual
 - ORCA/C 2.3.0 B1 on top of a complete 2.1.x/2.2.x install
-- CiderGS emulator; Python 3 stdlib tools; gcc/clang with ASan/UBSan
+- Bernie Unleased emulator; Python 3 stdlib tools; gcc/clang with ASan/UBSan
 
 ## Future state: MCP server `iigs-mcp`
 
