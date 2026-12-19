@@ -5,7 +5,7 @@ A concept for a native office suite for the Apple IIgs: Word, Grid (spreadsheet)
 ## Status (as of this snapshot)
 
 - Portable C core compiles with ORCA/C 2.3.0 B1; suites pass in CiderGS: smoke 37/37, Word 364/364, Grid 304/304, Deck 53/53 `[emu]`. Real hardware untested.
-- GSX View (`platform/gsxview.c`) runs in the emulator: Standard File open, styled text and tables, scroll bar, resize, zoom. Viewer only. Font sizes ignored. No editing `[emu]`.
+- GSX View (`platform/gsxview.c`) edits in the emulator: caret, mouse selection (drag, word, paragraph), Cut/Copy/Paste/Clear/Select All through the Scrap Manager, typing in table cells, Style menu (bold, italic, underline, plain, alignment), undo, Save and Save As. Font sizes ignored; no caret blink, no unsaved-changes prompt, no New `[emu]`.
 - `platform/gsxword.c` is an old sketch that was never compiled. Treat as superseded.
 - Host bridge (Python stdlib): docx, xlsx, pptx, csv, txt ↔ GSX with a loss report; cross-checked by reading output with python-docx, openpyxl, python-pptx `[host]`.
 - ProDOS image builder (`.po`/`.hdv`/`.2mg`, up to 32 MiB) and verifier: self-consistency tests only.
@@ -33,13 +33,12 @@ Core files: `gsx_base`, `gsx_story`, `gsx_common`, `gsx_word`, `gsx_layout`, `gs
 
 ## Open items (carry forward)
 
-- Incremental layout (re-lay out only the edited paragraph and what moves).
-- Selection, Cut/Copy/Paste/Clear through Scrap Manager; caret in table cells; style commands; Save.
+- Word finishing: font sizes, pending style at the caret, caret blink, unsaved-changes prompt, New, Shift-Tab (L-020). Then the Grid front end (cell grid, LineEdit formula bar, recalculation), then Deck.
 - Reflow on window resize (width fixed at 600 px).
 - Real-hardware run; Memory Manager measurements; speed.
 - Independent mount of the ProDOS image.
 - Estimate: about 0.9–1.5 person-years (10–14 months, team of two). `[verify]`
 
-## Repository hygiene problem
+## Repository hygiene
 
-Eighteen working copies exist (`gsx-repo` … `gsx-repo18`) with diverged docs: two versions of `on-device-notes.md` (the later adds the Toolbox findings). The latest copy (`gsx-repo18`) is the best base. Pick one canonical repo, put it under git, and archive the rest.
+The canonical GSX repo is `CosmicCEO/GSX-Office-Suite-for-GS-OS-` (git, MIT). The old numbered working copies are retired. Update the repo docs and this skill at each milestone or key learning, not only at the end.

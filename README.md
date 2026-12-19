@@ -37,7 +37,7 @@ State at the time of writing:
 | Piece | Evidence |
 |---|---|
 | Portable C core (container, Word story engine, layout, tables, Grid with formulas, Deck) | Host: 4 suites under ASan/UBSan plus fuzzing. Device: compiles with ORCA/C 2.3.0 B1; smoke 37/37, Word 364/364, Grid 304/304, Deck 53/53 in CiderGS |
-| GSX View (Toolbox viewer) | Runs in the emulator. No editing |
+| GSX View (Toolbox viewer) | Runs and edits in the emulator (selection, clipboard, table cells, styles, Save) |
 | Host bridge (docx/xlsx/pptx/csv) | Host tests, cross-read with python-docx, openpyxl, python-pptx |
 | ProDOS image builder | Self-consistency tests only |
 | Real IIgs hardware | **Not tested** |
@@ -60,6 +60,7 @@ Full text and evidence tags are in `skills/iigs-dev/references/gotchas.md`. All 
 | L-010/011 | Draw underlines yourself. Frame `0xD5E4` + `SetDataSize` + `TaskMaster` gives scroll, resize, zoom, move. |
 | L-012 | ProDOS names ≤15 characters, no `_`; CR line endings; `$B0` source. |
 | L-014 | Emulated runs are slow. Shorten loops for device tests. |
+| L-015-021 | Own click counting; Scrap Manager works; incremental layout and width caches make typing usable; XOR caret; style and save notes; Shift-Tab not delivered; fresh volume per build. |
 
 Design lessons: TextEdit has one ruler per record, no undo, no tables and left tabs only, so Word body text uses the app's own story engine and the standard tools for scrap, single-line fields and file dialogs. Details in `references/toolbox.md`.
 

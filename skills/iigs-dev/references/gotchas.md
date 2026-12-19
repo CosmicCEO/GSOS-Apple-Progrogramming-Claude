@@ -58,6 +58,29 @@ No separate Standard File startup was needed.
 **L-014 · `[emu]` · Emulated runs are slow.**
 `test_edit` (3000 random edits) takes minutes. Shorten loops on device through a test header switch (`ondevice/t.h`). Do not read slowness as a hang until you have waited.
 
+## Editing front end (GSX View, stages 1 to 4)
+
+**L-015 · `[emu]` · The Toolbox click count did not give double and triple clicks.**
+Symptom: double-click and triple-click both acted as single clicks. Fix: count clicks yourself from `when` and `where` (within `GetDblTime()` ticks and about 4 pixels), cycling 1, 2, 3. Worked in the emulator.
+
+**L-016 · `[emu]` · Scrap Manager works after `startdesk(640)`.**
+`ZeroScrap` / `PutScrap(len, 0, ptr)` / `GetScrapSize(0)` / `GetScrapHandle(0)` (under `HLock`) round-tripped plain text between the body and table cells. No separate Scrap startup was needed (compare L-013).
+
+**L-017 · `[emu]` · Per-keystroke full repaint makes typing unusable.**
+Cause: relayout and repaint of the whole page on every key. Fix in three steps, each tested: a per-face character width cache (a Toolbox width call per character is far too slow), repaint only the lines whose start, length, x, y or height changed, and an incremental layout in the core (`gx_layout_update`: re-lay out only the touched paragraphs and shift the rest). The host test compares every incremental result with a full layout over about 25,000 random edits `[host]`. Multi-byte edits (selection delete, paste) use a full repaint.
+
+**L-018 · `[emu]` · Caret and selection by XOR.**
+`InvertRect` draws and erases the caret and the selection. Hide it before any edit or scroll; every full repaint ends by drawing it again. Table text needs its own cell geometry (cell box from the row heights), and the caret in a cell works on that cell's story, not the body.
+
+**L-019 · `[emu]` · Style commands and Save.**
+Face toggling through `gx_story_format(GP_FACE)` and alignment through `gx_story_par_prop(GP_ALIGN)` work on body and cells; face changes need a width-cache and face-cache reset and a full repaint. `SFPutFile` works for Save As; written with `fopen("wb")`, so the ProDOS file type is whatever ORCA assigns `[verify]`. The built-in sample opens as read-only for Save (Save As instead).
+
+**L-020 · `[emu]` · Shift-Tab did nothing.**
+The Shift bit did not arrive with Tab in the emulator (cause not found; it may be the emulator host). Option-Tab and Apple-Tab work as "previous cell". Test any shifted special key on the target emulator before relying on it.
+
+**L-021 · process · Test image per build.**
+Each build gets a fresh volume (`GSX.SEGn`) from `mkorca_src.py --volume`; the emulator caches writes to an image, so eject the volume before reading saved shell output on the host. A `.po` and a `.2mg` of the same name are different files; save to the one you mounted.
+
 ## Unchecked (do not rely on)
 
 `[verify]` real hardware; Memory Manager use under a long document; speed; a ProDOS image read by an independent tool or by GS/OS itself (the image builder only has self-consistency tests); Print Manager.

@@ -48,4 +48,5 @@ When you learn something new: add it to `references/gotchas.md` with the next `L
 2. Reproduce on the host if the bug is logic; on the emulator if it is compiler, linker, Toolbox or OS behaviour.
 3. Change one thing, rebuild, re-run the suites, compare counts (smoke 37, Word 364, Grid 304, Deck 53 on device).
 4. Record any new surprise as a lesson before moving on.
-5. In the final report list what was verified (and at which level) and what was not.
+5. At every milestone or key learning, update the project repo's docs and this skill (lesson, status), commit and push.
+6. In the final report list what was verified (and at which level) and what was not.
