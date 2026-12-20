@@ -31,7 +31,19 @@ tgrid.exe                expect 304, 0 failed
 tdeck.exe                expect 53, 0 failed
 ```
 
-Remember L-007 (`EXEC`) and L-008 (run `.exe` by name). Emulated runs are slow (L-014).
+Remember L-007 (`EXEC`) and L-008 (run `.exe` by name). Emulated runs are slow at 1 MHz (L-014), fast headless (L-022).
+
+### 3a. Run it yourself, headless
+
+An agent can do step 3 without the user. Full setup in `references/headless.md`. Short form:
+
+```bash
+cd tools/cidergs-headless && make          # builds build/cgh
+python3 tools/run_gsx.py --rom <ROM03> --boot-disk <GS/OS 6.0.1 hard disk with ORCA> --orca-disk <Byte Works volume> \
+    --src-disk <your GSX-SEGn.2mg> --src-volume GSX.SEGn --office-disk <GSX-OFFICE.2mg>
+```
+
+It prints one JSON line per step and exits 0 only if every count matches (37, 364, 304, 53). Ask the user once for the ROM and image paths if you do not know them; never copy them into a repository.
 
 ## 4. Read the result
 
@@ -39,6 +51,6 @@ Pass means the counts above with zero failures. Anything else: classify it as co
 
 ## Known-unknowns in this workflow
 
-- A headless driver now exists (`cidergs-headless`, see L-022 and L-023) and reaches the ORCA shell banner. Driving `compall` and `testall` end to end, on ORCA 2.3.0 B1, is not done yet `[verify]`. Until it is, the user mounts images and reports PASS or FAIL.
+- The headless driver (`tools/cidergs-headless`, L-022 to L-026) ran `compall`, `testall` and the four suites on SEG19 with ORCA/C 2.3.0 B1. Still `[emu]`: nothing here has run on real hardware. The GSX View and GSX Grid programs are desktop apps and still need a person or a scripted click path to check.
 - The README table lists host Grid at 279 checks and device Grid at 304 while claiming "same counts as the host". Reconcile before quoting either number.
 - Images are only self-consistency tested; mount one in GS/OS or read it with an independent ProDOS tool to close this.

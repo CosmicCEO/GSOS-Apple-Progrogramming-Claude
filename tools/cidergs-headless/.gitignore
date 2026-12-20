@@ -1,0 +1,12 @@
+build/
+*.o
+ROM
+ROM.*
+*.rom
+*.2mg
+*.po
+*.hdv
+*.gz
+cgh.kegs
+config.kegs
+__pycache__/

@@ -56,7 +56,7 @@ No separate Standard File startup was needed.
 ## Speed
 
 **L-014 · `[emu]` · Emulated runs are slow.**
-`test_edit` (3000 random edits) takes minutes. Shorten loops on device through a test header switch (`ondevice/t.h`). Do not read slowness as a hang until you have waited.
+`test_edit` (3000 random edits) takes minutes at 1 MHz or on a stock emulator. Headless at ZipGS 128 the whole suite takes seconds (L-022). Shorten loops on device through a test header switch (`ondevice/t.h`). Do not read slowness as a hang until you have waited.
 
 ## Editing front end (GSX View, stages 1 to 4)
 
@@ -82,10 +82,19 @@ The Shift bit did not arrive with Tab in the emulator (cause not found; it may b
 Each build gets a fresh volume (`GSX.SEGn`) from `mkorca_src.py --volume`; the emulator caches writes to an image, so eject the volume before reading saved shell output on the host. A `.po` and a `.2mg` of the same name are different files; save to the one you mounted.
 
 **L-022 · `[emu]` · An agent can run the emulator: `cidergs-headless`.**
-A headless build of the CiderGS/KEGS core (separate repo, local at `/Volumes/Mingus/Developer/cidergs-headless`) boots GS/OS 6.0.x, clicks, types, reads the text page and writes PNG screenshots, driven over JSON lines (`tools/cgh.py`). Verified: System 6.0 disk to Finder, Finder to ProDOS BASIC, `PRINT 2+3` read back as `5`; System Software 6.0.1 Harddisk (`s7d1`) plus the `BYTEWORKS` volume (`s7d2`), double-click `ORCA.Sys16` in the Developer window gives "ORCA/Shell 2.0.6, ORCA/C Disk Version 2.1.0". That is **not** 2.3.0 B1: the update package still has to be applied. No GSX build has been compiled this way yet.
+`tools/cidergs-headless/` (a headless build of the CiderGS/KEGS core, GPL-3.0) boots GS/OS 6.0.x, clicks, types, reads RAM and the text page, and writes PNG screenshots, driven over JSON lines (`tools/cgh.py`, `tools/orca.py`). Verified end to end on `GSX.SEG19` (commit `00f2733`): `execute compall` 0 errors, `gsxsmoke.exe` 37/0, `tword.exe` 364/0, `tgrid.exe` 304/0, `tdeck.exe` 53/0, 12 s wall in total at ZipGS 128. Compiler banner: `ORCA/C 2.3.0 B1`. Setup and commands: `references/headless.md`. The earlier rule "no agent can run the emulator, only the user mounts images and reports PASS or FAIL" no longer holds. Real hardware is still unchecked.
 
 **L-023 · `[emu]` · Emulator speed can silently fall to 1 MHz.**
-In KEGS the right mouse button and F6 cycle the speed mode (Unlimited, 1, 2.8, ZipGS), software clearing the fast bit in `$C036` slows the CPU, and an active disk motor throttles it unless fast-disk emulation is on. `cidergs-headless` defaults to Unlimited (about 1060 simulated MHz measured), re-asserts the mode before every frame and ignores the other slow-downs; check `status.speed_flips_blocked` and `sim_mhz`. Also: ADB mouse button bit 1 (middle) halts the core; the status line "Code: RED" counts ignored halts (2 seen on the 6.0.1 hard disk, also with `--accurate`).
+In KEGS the right mouse button and F6 cycle the speed mode (Unlimited, 1, 2.8, ZipGS), software clearing the fast bit in `$C036` slows the CPU, and an active disk motor throttles it unless fast-disk emulation is on. `cidergs-headless` re-asserts the mode before every frame and ignores the other slow-downs; check `status.speed_flips_blocked`, `status.sim_mhz` and `status.limit_speed`. Also: ADB mouse button bit 1 (middle) halts the core; the status line "Code: RED" counts ignored halts (2 seen on the 6.0.1 hard disk, also with `--accurate`, not growing during builds).
+
+**L-024 · `[emu]` · ORCA corrupts itself at speed mode 0 (Unlimited). Use ZipGS 128.**
+With `speed 0`, `compall` then `testall` left the ORCA shell window full of garbage, command lines arrived mangled (`File not found` for names that exist) and the next command never finished. The same corruption appears with `--accurate`, so the force-fast patch is not the cause. At `speed 3`, zip 128 the same sequence ran clean and `compall` took 2 s wall instead of 13 s. Cause not found. Fix: after boot, `m.speed(3, zip_mhz=128)`.
+
+**L-025 · `[emu]` · ORCA/Desktop shell output is only in RAM, and "finished" needs a unique marker.**
+The shell window is super-hires, so it is not on the 80-column text page. Read it from emulated RAM (`find`, `peek`): ASCII, CR line ends, with stale copies of old text elsewhere. Typed-ahead keys are dropped by the compiler, by `execute` and by any command that prints a warning, and result lines like `done` or `0 failed` are already in RAM from earlier runs, so neither a typed marker nor a result line can signal completion. What works (`tools/orca.py`): clear the window (Cmd-A, Delete; the buffer overflows after a few hundred KB), write the command and `echo ENDnX` into a one-line EXEC file (`filetype f $B0 6`), `execute` it, wait for `\rENDnX` (the echo keeps a space before `>>`, so do not require a trailing CR). Commands that prompt (`prefix` with no argument) block the script.
+
+**L-026 · `[emu]` · The emulated GS/OS writes into mounted images.**
+Finder window state, compiler output and scratch files all land in the image file. `cidergs-headless` mounts copies by default (`copy_disks=True`). Pass `copy_disks=False` only to keep build output on purpose, and expect the `.po` and `.2mg` copies to diverge (L-021).
 
 ## Unchecked (do not rely on)
 
