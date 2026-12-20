@@ -76,7 +76,7 @@ What each mode costs in wall time, System 6.0 boot (45 emulated seconds), this M
 | Mode | Emulated CPU | Wall time | Use for |
 |---|---|---|---|
 | `--speed 0` (default) | host maximum, about 1000+ MHz | 45 s (each frame takes 1/60 s; the CPU does as much work as fits) | Plain programs and the Finder. **Not for ORCA builds**, see below |
-| `--speed 3`, zip 128 MHz | 128 MHz | 5.5 s | **ORCA compile and test runs** (the whole GSX suite, 37+364+304+53 checks, takes 12 s wall) |
+| `--speed 3`, zip 128 MHz | 128 MHz | 5.5 s | **ORCA compile and test runs** (a project suite of ~750 checks, compile included, took 12 s wall) |
 | `--speed 3`, zip 16 MHz | 16 MHz | 0.9 s | boot, menus, idle waits |
 | `--speed 2` / `1` | 2.8 / 1 MHz | 0.25 / 0.14 s | timing-faithful runs |
 
@@ -92,23 +92,23 @@ Needs, supplied by you: ROM 03, a bootable GS/OS 6.0.x hard-disk image with ORCA
 from cgh import Cgh
 from orca import Orca
 
-disks = {"s7d1": "HARDDISK.2mg", "s7d2": "Byteworks.po", "s7d3": "GSX-SEG19.2mg"}
+disks = {"s7d1": "HARDDISK.2mg", "s7d2": "Byteworks.po", "s7d3": "MYPROJ.2mg"}
 with Cgh(rom="ROM03", disks=disks, speed=3) as m:     # disks are mounted as copies; originals are never written
     o = Orca(m).start()                               # boot, launch ORCA.Sys16, open Windows > Shell Window
     m.speed(3, zip_mhz=128)                           # required for ORCA, see "Speed"
-    o.run("prefix :GSX.SEG19:SRC")
+    o.run("prefix :MYPROJ:SRC")
     print(o.run("execute compall"))                   # returns the command's output text
-    print(o.run("gsxsmoke.exe"))                      # "37 checks, 0 failed"
+    print(o.run("mytests.exe"))                       # "120 checks, 0 failed"
 ```
 
-One-shot runner for the GSX suite, JSON line per step, exit status 0 if every count matches:
+One-shot build-and-test runner, JSON line per step, exit status 0 if every step passed:
 
 ```
-python3 tools/run_gsx.py --rom ROM03 --boot-disk HARDDISK.2mg --orca-disk Byteworks.po \
-    --src-disk GSX-SEG19.2mg --src-volume GSX.SEG19 --office-disk GSX-OFFICE.2mg
+python3 tools/run_suites.py --rom ROM03 --boot-disk HARDDISK.2mg --orca-disk Byteworks.po \
+    --src-disk MYPROJ.2mg --src-volume MYPROJ --build "execute compall" --suite mytests.exe=120
 ```
 
-Measured on SEG19 (commit `00f2733`): `compall` 0 errors, smoke 37/0, Word 364/0, Grid 304/0, Deck 53/0, 12 s wall in total. The compiler banner reads `ORCA/C 2.3.0 B1`.
+`--build` (repeatable) is a shell command that must print no compile errors; `--suite PROGRAM=COUNT` (repeatable) runs a linked program and expects "`<n> checks, 0 failed`" with n equal to COUNT. The compiler banner reads `ORCA/C 2.3.0 B1`.
 
 How `Orca.run` works, and why it is built this way:
 
@@ -131,7 +131,7 @@ How `Orca.run` works, and why it is built this way:
 | Dependency-free PNG writer | `src/png.c` |
 | Python client | `tools/cgh.py` |
 | ORCA/Desktop shell driver | `tools/orca.py` |
-| GSX compile-and-test runner | `tools/run_gsx.py` |
+| Build-and-test runner | `tools/run_suites.py` |
 
 Reading results without OCR: ProDOS BASIC uses the text page, which the core exposes as a string (`screen`). Desktop programs, **including the ORCA shell window**, are super-hires, so the text page does not show them: use `png`, or read the text out of RAM with `find` and `peek` (`tools/orca.py` does this).
 
@@ -146,7 +146,7 @@ Reading results without OCR: ProDOS BASIC uses the text page, which the core exp
 - The ORCA shell window is super-hires. Its text is not on the 80-column page. Read it from RAM.
 - ORCA corrupts its window and command line at speed mode 0 (Unlimited). Use ZipGS 128. Details under "Driving ORCA" and "Speed".
 - The emulated GS/OS writes into mounted images. Mount copies.
-- The status line "Code: RED Emulated state corrupt" counts halts that the runner ignores. It reads 2 after the 6.0.1 boot, also with `--accurate`. It did not grow during the GSX runs and is exposed as `status.code_red` / `code_yellow`. Cause not traced.
+- The status line "Code: RED Emulated state corrupt" counts halts that the runner ignores. It reads 2 after the 6.0.1 boot, also with `--accurate`. It did not grow during project build and test runs and is exposed as `status.code_red` / `code_yellow`. Cause not traced.
 
 ## Limits and roadmap
 

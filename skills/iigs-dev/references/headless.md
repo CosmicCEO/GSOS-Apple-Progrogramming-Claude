@@ -11,20 +11,22 @@ Ask for the paths if you do not already know them. Never copy these into a repos
 | ROM 03 image | the user's own file |
 | Boot disk | a GS/OS 6.0.x hard-disk image with ORCA/Desktop and ORCA/C in `:Developer:`. The TOSEC "System Software 6.0.1 Harddisk" image works (volume `HARDDISK`, `ORCA.Sys16` is the first icon in the Developer window) |
 | Byte Works volume | `Byteworks.po` (volume `BYTEWORKS`), mounted as a second disk |
-| Source image | your staged `GSX-SEGn.2mg` and `GSX-OFFICE.2mg` (sample documents) |
+| Source image | your project's staged image (and any extra data image, e.g. sample files) |
 
 The ORCA/C compiler on that image reports `ORCA/C 2.3.0 B1`. Do not commit or copy ORCA, Apple or Byte Works files. They are API reference and runtime only.
 
-## Run the whole GSX check
+## Build and test a project
 
 ```bash
 cd tools/cidergs-headless
 make                                        # needs clang or gcc and make; no other dependency
-python3 tools/run_gsx.py --rom ROM03 --boot-disk HARDDISK.2mg --orca-disk Byteworks.po \
-    --src-disk GSX-SEG19.2mg --src-volume GSX.SEG19 --office-disk GSX-OFFICE.2mg --verbose
+python3 tools/run_suites.py --rom ROM03 --boot-disk HARDDISK.2mg --orca-disk Byteworks.po \
+    --src-disk MYPROJ.2mg --src-volume MYPROJ --extra-disk SAMPLES.2mg \
+    --build "execute compall" --build "execute testall" \
+    --suite smoke.exe=37 --suite tests.exe=364 --verbose
 ```
 
-One JSON line per step: `compall`, `testall`, `gsxsmoke.exe`, `tword.exe`, `tgrid.exe`, `tdeck.exe`, then a summary. Exit status 0 means every count matched (37, 364, 304, 53) with zero failures. Measured on `GSX.SEG19` (`00f2733`): 12 s wall. `--steps compall,smoke` runs a subset. `--png-dir DIR` saves a final screenshot.
+One JSON line per `--build` command and per `--suite` program, then a summary. A build passes when its output has no "N errors found" with N > 0; a suite passes when the last "`<n> checks, <f> failed`" line equals the expected count with 0 failures (change `--pattern` for other formats). Exit status 0 means every step passed. A whole project suite of a few hundred checks ran in about 12 s wall. `--src-dir` changes the source folder (default `SRC`); `--png-dir DIR` saves a final screenshot. A project can wrap this runner with its own defaults.
 
 ## Run any ORCA command
 
@@ -33,16 +35,16 @@ import sys; sys.path.insert(0, "tools/cidergs-headless/tools")
 from cgh import Cgh
 from orca import Orca
 
-with Cgh(rom=ROM, disks={"s7d1": BOOT, "s7d2": BYTEWORKS, "s7d3": SRC_IMG}, speed=3) as m:
+with Cgh(rom=ROM, disks={"s7d1": BOOT, "s7d2": BYTEWORKS, "s7d3": SRC_IMG}   # s7d3: your staged image, speed=3) as m:
     o = Orca(m).start()                    # boot, launch ORCA.Sys16, open the shell window
     m.speed(3, zip_mhz=128)                # required (L-024)
-    o.run("prefix :GSX.SEG19:SRC")
-    out = o.run("compile gsxbase.cc keep=gsxbase")     # returns the output text
+    o.run("prefix :MYPROJ:SRC")
+    out = o.run("compile mylib.cc keep=mylib")     # returns the output text
     assert "0 errors found" in out
     m.png("after.png")                     # look at it when text is not enough
 ```
 
-Disks are mounted as copies, so builds do not change your images (L-026). To test a new commit: stage it with `tools/mkorca_src.py` from the GSX repo into a new image (as before), then pass that image as `--src-disk`.
+Disks are mounted as copies, so builds do not change your images (L-026). To test a new commit: stage it into a new image with the project's staging script, then pass that image as `--src-disk`.
 
 ## Rules that save time
 
@@ -52,7 +54,7 @@ Disks are mounted as copies, so builds do not change your images (L-026). To tes
 4. **The shell window is not on the text screen.** Use `Orca.run` (reads RAM), or `m.png(path)` and look at the picture.
 5. **Check `status`** after a surprise: `fatal` non-zero means the core stopped; `speed_flips_blocked` counts speed changes the guard undid; `code_red` has read 2 since boot and should not grow.
 6. Launch coordinates (`ORCA.Sys16` at screen `(101, 116)`) fit the 6.0.1 Harddisk image. Another image: take a screenshot (`m.png`) after the Finder is up and pass `Orca(m, launcher=(x, y))`.
-7. A desktop program such as GSX View still needs clicks: `m.click(x, y)`, `m.hotkey("o", apple=True)`, `m.type("text")`, then `m.png(...)`. No such script exists for GSX yet.
+7. A desktop program needs clicks: `m.click(x, y)`, `m.hotkey("o", apple=True)`, `m.type("text")`, then `m.png(...)` (L-028). Wait for a slow link or compile before typing (L-025, L-031).
 
 ## Opting in to fewer permission prompts
 
@@ -69,7 +71,7 @@ What it leaves out on purpose: `git push`, `rm`, a bare `python3`, and any proje
 
 ## What to report
 
-State which counts were observed and at which level: `[emu]` from this driver. Say what you did not check: real hardware, GSX View and Grid UI behaviour (unless you drove and looked at them), Memory Manager under long documents.
+State which counts were observed and at which level: `[emu]` from this driver. Say what you did not check: real hardware, desktop-program behaviour (unless you drove and looked at it), Memory Manager under heavy load.
 
 ## Command reference
 

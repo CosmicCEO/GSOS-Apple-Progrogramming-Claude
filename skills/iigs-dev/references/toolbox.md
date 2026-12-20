@@ -38,6 +38,6 @@ Mouse selection with double click (word) and triple click (line); Command-arrow 
 - Video: 640 mode. Colour in 640 is dithered pairs, so a UI of black, white and two grays is by design.
 - Names that collide with Toolbox macros: `family`, `ok`, `topMost`, `NULL` (L-009).
 
-## UI defaults chosen for GSX v1 (proposed, not vetoed)
+## UI defaults that worked for a document app (a starting point, not a rule)
 
 640 only; no toolbar (menu bar + Apple-key shortcuts); no printing in v1 (convert on a modern machine); slide list instead of thumbnails (titles in a left pane, Move Up/Down in a menu).
