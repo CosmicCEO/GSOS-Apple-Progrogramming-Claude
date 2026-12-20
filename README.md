@@ -16,6 +16,8 @@ skills/iigs-dev/
     gsx-project.md         GSX scope, architecture, status, open items
     sources.md             books, source trees, images, emulators (names only)
     headless.md            run the emulator yourself: compile and test on ORCA/C
+  templates/
+    settings.local.example.json   opt-in permission rules for the headless tools
 tools/cidergs-headless/    headless CiderGS/KEGS core + Python driver for ORCA (GPL-3.0)
 docs/handoff-headless.md   message for the agent working on the GSX project
 ```

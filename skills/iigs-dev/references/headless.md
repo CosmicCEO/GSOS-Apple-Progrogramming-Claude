@@ -54,6 +54,19 @@ Disks are mounted as copies, so builds do not change your images (L-026). To tes
 6. Launch coordinates (`ORCA.Sys16` at screen `(101, 116)`) fit the 6.0.1 Harddisk image. Another image: take a screenshot (`m.png`) after the Finder is up and pass `Orca(m, launcher=(x, y))`.
 7. A desktop program such as GSX View still needs clicks: `m.click(x, y)`, `m.hotkey("o", apple=True)`, `m.type("text")`, then `m.png(...)`. No such script exists for GSX yet.
 
+## Opting in to fewer permission prompts
+
+An agent that runs the emulator will hit a permission prompt for every build and run command. The user can pre-approve the safe ones. A skill cannot grant permissions itself, so the user does it once per project.
+
+1. Copy `skills/iigs-dev/templates/settings.local.example.json` to `.claude/settings.local.json` in the folder the agent's session starts from. That file is per-user and gitignored, so the opt-in stays on the user's machine. If the file already exists, merge the entries into its `allow` array instead of replacing it.
+2. Replace `YOUR-ORG` with the GitHub organisation the sources are downloaded from. Change the `//Volumes/...` parent folder if the IIgs files live somewhere else. A leading `//` means an absolute path. A single `/` means relative to the project root.
+3. Add the project's own helper scripts to the same file, for example `Bash(python3 tools/mkorca_src.py *)`. Do not allow a blanket `python3 tools/*.py *` unless the user owns every script in that folder.
+4. Run one allowed command and confirm that no prompt appears. The wildcard syntax follows the current Claude Code permission rules. If a prompt still appears, adjust the pattern.
+
+What the template allows: the headless tools and their `make` build, `mkdir`, downloading from one named GitHub organisation, reading anywhere under the IIgs folder, and editing only `work/` folders under it.
+
+What it leaves out on purpose: `git push`, `rm`, a bare `python3`, and any project script. Those stay a decision for the user. The agent should not add rules to this file on its own.
+
 ## What to report
 
 State which counts were observed and at which level: `[emu]` from this driver. Say what you did not check: real hardware, GSX View and Grid UI behaviour (unless you drove and looked at them), Memory Manager under long documents.

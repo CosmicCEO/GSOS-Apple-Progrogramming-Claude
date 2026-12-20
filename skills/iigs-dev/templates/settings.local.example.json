@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 *cidergs-headless/tools/*.py *)",
+      "Bash(make -C *cidergs-headless *)",
+      "Bash(mkdir *)",
+      "Bash(curl -sL https://codeload.github.com/YOUR-ORG/*)",
+      "Read(//Volumes/Mingus/Apple IIGS/**)",
+      "Edit(//Volumes/Mingus/Apple IIGS/*/work/**)",
+      "Write(//Volumes/Mingus/Apple IIGS/*/work/**)"
+    ]
+  }
+}
