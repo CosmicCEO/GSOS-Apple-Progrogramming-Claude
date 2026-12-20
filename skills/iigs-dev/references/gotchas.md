@@ -117,6 +117,9 @@ A volume that lands on a floppy slot stops at 800 KB. Mount build disks as `s7dN
 **L-033 · host · Cross-check with independent readers.**
 Writing .docx/.xlsx/.pptx through craft-libs (`gsx-craft gsxt2docx|xlsx|pptx`, GSX `685129f`) was verified by reading the output with three independent readers: the Python bridge, python-docx / openpyxl / python-pptx, and LibreOffice (PDF). That found three reader bugs in our own Python bridge (transitions inside `mc:AlternateContent`, the empty paragraph Word needs after a final table, column-width truncation). A round trip through your own writer and reader proves nothing about the third party.
 
+**L-034 · `[emu]` · `QuitGS` needs an S16, not the linker's EXE.**
+A launcher app starting another with `QuitGS` (pathname, flags `$8000` = restartable) printed `Loader: Not found` until the target was typed `$B3` (S16). ORCA's `link keep=x` writes a shell executable (`$B5`), which the shell runs by name but GS/OS will not quit-and-run. End the build script with `filetype x S16`. Verified in GSX `cfbe059`: start screen to Grid, Apple-Q back, click to Word. Shell launches by name keep working with S16.
+
 ## Unchecked (do not rely on)
 
 `[verify]` real hardware; Memory Manager use under a long document; speed; a ProDOS image read by an independent tool or by GS/OS itself (the image builder only has self-consistency tests); Print Manager.
