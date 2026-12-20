@@ -96,6 +96,15 @@ The shell window is super-hires, so it is not on the 80-column text page. Read i
 **L-026 · `[emu]` · The emulated GS/OS writes into mounted images.**
 Finder window state, compiler output and scratch files all land in the image file. `cidergs-headless` mounts copies by default (`copy_disks=True`). Pass `copy_disks=False` only to keep build output on purpose, and expect the `.po` and `.2mg` copies to diverge (L-021).
 
+**L-027 · `[emu]` · Headless driver runs the whole GSX check on the Mac.**
+`tools/run_gsx.py` on `GSX.SEG19` (`00f2733`): compall and testall pass; smoke 37/0, Word 364/0, Grid 304/0, Deck 53/0 in 12 s. It runs from a Mac checkout of this repo with the user's ROM 03, the TOSEC 6.0.1 hard disk, `Byteworks.po` and the staged images; `make` in `tools/cidergs-headless` needs only the Xcode tools. Fetch the repo as a `codeload.github.com` tarball into a new folder on the Mac.
+
+**L-028 · `[emu]` · Scripted UI runs work.**
+`Orca.run("execute buildview")` and `execute buildgrid` compile and link the front ends (0 errors). Then `m.type("gsxgrid\r")`, wait 15 s, `m.png`, and read the picture. Clicks use 640x400 screen coordinates; in a screenshot add about (32, 32) for the border (a cell at screenshot (165, 187) is click (133, 155)). Apple-key shortcuts through `m.hotkey("n", apple=True)` reach menu items. `tools/gsx_headless_ui.py` in the GSX repo does this for Grid and View. GSX Grid 0.1 worked on its first device run: headers, right-aligned numbers, entry, recalculation, and the Save dialog.
+
+**L-029 · process · A fast loop changes the rule: test before reporting.**
+Stage the commit, run the headless suites and the scripted UI run, then hand the user only the checks that need a human (feel, speed, long documents, real hardware).
+
 ## Unchecked (do not rely on)
 
 `[verify]` real hardware; Memory Manager use under a long document; speed; a ProDOS image read by an independent tool or by GS/OS itself (the image builder only has self-consistency tests); Print Manager.
