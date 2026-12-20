@@ -104,7 +104,7 @@ Names and roles only; see `references/sources.md`. Nothing from Apple, Byte Work
 1. Language and SDK: Python with the official MCP SDK, or stdlib only like the existing tools.
 2. Where the lessons file lives: this repo, so the skill and server share one source.
 3. How to index documentation without redistributing it: store only offsets and short excerpts locally.
-4. ~~Which emulator can be driven headlessly~~ Answered: CiderGS/KEGS, `tools/cidergs-headless`. Open: whether to keep it vendored here or as its own repository.
+4. ~~Which emulator can be driven headlessly~~ Answered: CiderGS/KEGS, `tools/cidergs-headless`. Decided: it stays vendored in this repository, with the skill. It is not split into its own repository.
 
 **Definition of done for phase 1.** `iigs_stage` and `iigs_image_verify` reproduce the current `make disk` and staging output byte for byte, with tests, and the skill's `workflow.md` is updated to call them.
 
