@@ -105,8 +105,8 @@ Build a desktop program with `Orca.run("execute <build script>")`, start it by t
 **L-029 · process · A fast loop changes the rule: test before reporting.**
 Stage the commit, run the headless suites and the scripted UI run, then hand the user only the checks that need a human (feel, speed, long documents, real hardware).
 
-**L-030 · `[emu]` · Restarting the emulator between phases does not cure a link output that cannot be run. `[verify]` cause unknown.**
-One desktop program linked cleanly ("12 segments ... done"), its `$B5` file was on the volume afterwards with the same type, aux type, access and segment table as a program that runs, and yet the shell answered "File not found" for it, in the volume root as well as in the source folder, and also 300 emulated seconds later. Programs built the same way launched fine. A `m.reset()` plus a fresh `Orca.start()`, 7.8 MB of free space, a 16384-block volume header, a valid 5-block directory and a renamed file changed nothing. Untried: linking it as an S16 (see L-034). Do not repeat the probes above.
+**L-030 · `[emu]` · After a very large link, the ORCA shell session can stop finding files; run the program in a fresh emulator session.**
+A freshly linked S16 answered `File not found` in the same session that built it, and so did unrelated files and even the driver's scratch file. The program was fine: a new emulator session started on the built image ran it normally. Build in one session, run in another, and build the largest program last. Cause of the shell failure unknown (one untested lead: a 117 KB `.sym` file). Resets, remounting and slot changes did not help.
 
 **L-031 · `[emu]` · After `m.reset()` typed text can come out garbled.**
 `m.type("catalog abc=\r")` after a reset and a second `Orca.start()` produced `catalog_abc=` and a syntax error; `=` (and sometimes the space before it) was mistyped. `Orca.run(...)` types reliably, but `catalog` through it times out (the EXEC script aborts, so the END marker never prints). Read a directory from the image file on the host (a small ProDOS reader) after the run, or run `catalog` with a plain name and read the screenshot.
@@ -119,6 +119,12 @@ Output in a third-party format (.docx, .xlsx, .pptx) was verified by reading it 
 
 **L-034 · `[emu]` · `QuitGS` needs an S16, not the linker's EXE.**
 A launcher starting another program with `QuitGS` (pathname, flags `$8000` = restartable) printed `Loader: Not found` until the target was typed `$B3` (S16). ORCA's `link keep=x` writes a shell executable (`$B5`), which the shell runs by name but GS/OS will not quit-and-run. End the build script with `filetype x S16`. Verified: launcher to program, Apple-Q back to the launcher, click to a second program. Shell launches by name keep working with S16.
+
+**L-035 · `[emu]` · Reset the menu bar after a `QuitGS` launch.**
+A program started with `QuitGS` kept the previous program's menus (wrong titles, garbled text). Call `SetSysBar(NewMenuBar(NULL)); SetMenuBar(NULL);` right after starting the desktop, then build your own menus.
+
+**L-036 · host · A relative `cwd` for the emulator driver mounts nothing.**
+The driver wrote relative disk paths for a relative `cwd`, so no disk mounted. Pass an absolute `cwd`.
 
 ## Unchecked (do not rely on)
 

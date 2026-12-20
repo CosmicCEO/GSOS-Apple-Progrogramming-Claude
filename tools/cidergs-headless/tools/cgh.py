@@ -18,7 +18,7 @@ class Cgh:
     def __init__(self, rom=None, disks=None, binary=DEFAULT_BIN, cwd=None, realtime=False, speed=None, accurate=False, extra=(), copy_disks=True):
         # Each machine gets a fresh work dir (and so a fresh config) unless cwd is given.
         self._tmp = None if cwd else tempfile.TemporaryDirectory(prefix="cgh-")
-        cwd = cwd or self._tmp.name
+        cwd = os.path.abspath(cwd or self._tmp.name)
         args = [os.path.abspath(binary)]
         if rom: args += ["--rom", os.path.abspath(rom)]
         if speed is not None: args += ["--speed", str(speed)]
