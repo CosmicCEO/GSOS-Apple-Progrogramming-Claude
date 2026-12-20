@@ -105,6 +105,18 @@ Finder window state, compiler output and scratch files all land in the image fil
 **L-029 · process · A fast loop changes the rule: test before reporting.**
 Stage the commit, run the headless suites and the scripted UI run, then hand the user only the checks that need a human (feel, speed, long documents, real hardware).
 
+**L-030 · `[emu]` · Restarting the emulator between phases does not cure a missing link output.**
+For GSX Slides (`cb3c710`): `execute buildslides` prints "12 segments ... done" yet the shell then answers "File not found" for the exe, while `buildgrid` run in the same session works. A `m.reset()` and a fresh `Orca.start()` between `compall` and the link changed nothing, the image had 7.8 MB free, and the volume header said 16384 blocks. Still open: what the link wrote. Do not repeat these probes.
+
+**L-031 · `[emu]` · After `m.reset()` typed text can come out garbled.**
+`m.type("catalog gsx=\r")` after a reset and a second `Orca.start()` produced `catalog_gsx=` and a syntax error. `Orca.run(...)` types reliably, but `catalog` through it times out (the EXEC script aborts, so the END marker never prints). To see a directory, use a cheaper route than the shell.
+
+**L-032 · check · Mount slot and ProDOS block count.**
+A volume that lands on a floppy slot stops at 800 KB. Mount build disks as `s7dN` (the harness does: `m.status()["disks"]` lists them) and read the block count at offset 0x29 of the volume directory key block (block 2) to confirm the volume is as big as the image (GSX images: 16384 blocks = 8 MB).
+
+**L-033 · host · Cross-check with independent readers.**
+Writing .docx/.xlsx/.pptx through craft-libs (`gsx-craft gsxt2docx|xlsx|pptx`, GSX `685129f`) was verified by reading the output with three independent readers: the Python bridge, python-docx / openpyxl / python-pptx, and LibreOffice (PDF). That found three reader bugs in our own Python bridge (transitions inside `mc:AlternateContent`, the empty paragraph Word needs after a final table, column-width truncation). A round trip through your own writer and reader proves nothing about the third party.
+
 ## Unchecked (do not rely on)
 
 `[verify]` real hardware; Memory Manager use under a long document; speed; a ProDOS image read by an independent tool or by GS/OS itself (the image builder only has self-consistency tests); Print Manager.
