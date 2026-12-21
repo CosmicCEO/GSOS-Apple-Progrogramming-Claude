@@ -129,3 +129,15 @@ The driver wrote relative disk paths for a relative `cwd`, so no disk mounted. P
 ## Unchecked (do not rely on)
 
 `[verify]` real hardware; Memory Manager use under heavy load; speed; a ProDOS image built by your own tool and read only by your own tool (check it with an independent reader or by mounting it in GS/OS); Print Manager.
+
+**L-037 · `[emu]` · Do not read a length after freeing its buffer.**
+A write-buffer free helper cleared `len`, so `fwrite(...) == w.len` was always false and every Save reported failure. Save `want = w.len` first.
+
+**L-038 · `[emu]` · Headless relaunch after QuitGS is flaky.**
+The shell prefix resets to `/` after a quit and typing the next command can fail with "keyboard did not accept all text". Do all UI checks in one session.
+
+**L-039 · `[emu]` · Option-arrow via `hotkey` types a stray character.**
+Send raw key codes: Option 0x3A down, arrow 0x3B down/up, Option up.
+
+**L-040 · `[emu]` · Menu item ids 250-254 are reserved system-edit ids.**
+Use other ids for your own Undo/Redo. (Whether this alone fixes Undo is unconfirmed; see the GSX repo L-040.)
