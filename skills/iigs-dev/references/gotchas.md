@@ -141,3 +141,12 @@ Send raw key codes: Option 0x3A down, arrow 0x3B down/up, Option up.
 
 **L-040 · `[emu]` · Menu item ids 250-254 are reserved system-edit ids.**
 Use other ids for your own Undo/Redo. (Whether this alone fixes Undo is unconfirmed; see the GSX repo L-040.)
+
+**L-041 · `[emu]` · A nested event loop clobbers the event record you still need.**
+A menu handler opened a modal window with its own `TaskMaster` loop, then passed `wmTaskData >> 16` from the same record to `HiliteMenu`; the junk menu id drew garbage over the menu bar. Copy what you need from the event record before anything that can poll events.
+
+**L-042 · `[emu]` · Count undo snapshots per user action.**
+Insert followed by format (a pending style) made two snapshots per keystroke, so Undo appeared to do nothing. Join them into one step, and test undo after every compound action.
+
+**L-043 · `[emu]` · Build one large program per emulator session.**
+After a link of about 250 KB the ORCA shell can hang or lose files (see L-030). Start a fresh session on the built disk for each further build.
