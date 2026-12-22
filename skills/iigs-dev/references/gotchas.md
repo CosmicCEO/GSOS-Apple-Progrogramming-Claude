@@ -156,3 +156,6 @@ With a typedef `E` in a header, `const char *E[]` inside a function gave `':' ex
 
 **L-045 · `[emu]` · A compile error looks like a hang to the headless driver.**
 The shell waits after `N errors found`, so the run only times out. Screenshot on timeout, and read the messages from emulated RAM: search for `errors found` and print the preceding lines that start with a caret.
+
+**L-046 · `[emu]` · Stack overflow shows up as `Detected trashed memory`, and not every time.**
+The default stack is 4 KB. Recursion over data (or one large local array inside a recursive function) passes on the host and can even pass once on the device. Put big arrays on the heap, replace data-depth recursion with a work list, and run each test program in a fresh session.
