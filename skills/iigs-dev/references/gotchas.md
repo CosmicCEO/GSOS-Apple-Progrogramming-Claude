@@ -165,3 +165,12 @@ The default stack is 4 KB. Recursion over data (or one large local array inside 
 
 **L-048 · `[emu]` · 640-mode `SetForeColor`/`SetSolidPenPat` keep only two bits.**
 For any of the sixteen screen colours, draw text black on white and repaint the run with a 32-byte pattern (`SetPenPat`, byte = colour × 17): `modeOR` colours the ink, `modeBIC` with the complement colours the background.
+
+**L-049 · `[emu]` · A menu longer than about 15 items runs off the 200-line screen.**
+The lower items cannot be chosen. Split the menu; count items when adding one.
+
+**L-050 · `[emu]` · `black` and `white` are QuickDraw macros.**
+Variables with those names hung the build under the headless driver (see L-045, L-047). Use other names.
+
+**L-051 · `[emu]` · `long` math on a per-character path drops keystrokes.**
+One 32-bit multiply and divide per measured character was enough for a fast typist to lose characters at 2.8 MHz. Skip it in the common case, and keep a typing test in the release checks.
