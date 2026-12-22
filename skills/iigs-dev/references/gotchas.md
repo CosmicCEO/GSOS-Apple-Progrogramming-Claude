@@ -183,3 +183,9 @@ With `wmTaskMask = 0x1FFF` double-clicks were not counted. Count them from `when
 
 **L-054 · `[emu]` · Characters can vanish right after a scripted Shift-Return in the headless driver.**
 The same loss happens in a build that ignores Shift, so do not read it as an app bug. Compare against a known-good build before debugging.
+
+**L-055 · `[emu]` · `StartDrawing` leaves the window's port origin at the scroll position.**
+A later dialog, scroll or data-size change then computes visRgn in the wrong place and the window stops drawing. Call `SetOrigin(0,0)` after `StartDrawing` before any Window Manager call (`TaskMaster`, `NewWindow`, Standard File, `SetContentOrigin`, `SetDataSize`).
+
+**L-056 · `[emu]` · An identifier that collides with a Toolbox constant or type (`ok`, `Region`) fails to compile.**
+Under a headless driver the failed build can look like a hang or timeout. Read the compiler output before raising timeouts.
