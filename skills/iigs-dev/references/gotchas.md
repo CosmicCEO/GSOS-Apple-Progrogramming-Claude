@@ -159,3 +159,9 @@ The shell waits after `N errors found`, so the run only times out. Screenshot on
 
 **L-046 · `[emu]` · Stack overflow shows up as `Detected trashed memory`, and not every time.**
 The default stack is 4 KB. Recursion over data (or one large local array inside a recursive function) passes on the host and can even pass once on the device. Put big arrays on the heap, replace data-depth recursion with a work list, and run each test program in a fresh session.
+
+**L-047 · `[emu]` · An identifier that the Toolbox headers already use fails with a misleading error.**
+`ok` gave `identifier expected`; a `Line` typedef or a repeated file-scope name gave `duplicate symbol`. Host compilers are silent. Rename, and suspect a name clash first when only ORCA/C complains.
+
+**L-048 · `[emu]` · 640-mode `SetForeColor`/`SetSolidPenPat` keep only two bits.**
+For any of the sixteen screen colours, draw text black on white and repaint the run with a 32-byte pattern (`SetPenPat`, byte = colour × 17): `modeOR` colours the ink, `modeBIC` with the complement colours the background.
