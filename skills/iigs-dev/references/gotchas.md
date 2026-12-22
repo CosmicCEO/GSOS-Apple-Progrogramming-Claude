@@ -189,3 +189,6 @@ A later dialog, scroll or data-size change then computes visRgn in the wrong pla
 
 **L-056 · `[emu]` · An identifier that collides with a Toolbox constant or type (`ok`, `Region`) fails to compile.**
 Under a headless driver the failed build can look like a hang or timeout. Read the compiler output before raising timeouts.
+
+**L-057 · `[emu]` · Defining one function name twice, or calling a helper you removed, can hang ORCA/C in a headless build.**
+The compiler stops in the editor or monitor, so the driver only reports a timeout. A screen showing a COP or BRK dump is not proof of a compiler bug. Before bisecting, grep every new identifier for an existing definition and every removed one for remaining callers. Then bisect by building only that app with a short timeout; a good build takes seconds.
