@@ -150,3 +150,9 @@ Insert followed by format (a pending style) made two snapshots per keystroke, so
 
 **L-043 · `[emu]` · Build one large program per emulator session.**
 After a link of about 250 KB the ORCA shell can hang or lose files (see L-030). Start a fresh session on the built disk for each further build.
+
+**L-044 · `[emu]` · A local that shadows a typedef name does not compile.**
+With a typedef `E` in a header, `const char *E[]` inside a function gave `':' expected` and `type conflict`, though host compilers accept it. Use long, prefixed typedef names.
+
+**L-045 · `[emu]` · A compile error looks like a hang to the headless driver.**
+The shell waits after `N errors found`, so the run only times out. Screenshot on timeout, and read the messages from emulated RAM: search for `errors found` and print the preceding lines that start with a caret.
