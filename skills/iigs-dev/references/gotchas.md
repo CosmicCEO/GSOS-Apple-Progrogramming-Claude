@@ -174,3 +174,12 @@ Variables with those names hung the build under the headless driver (see L-045, 
 
 **L-051 · `[emu]` · `long` math on a per-character path drops keystrokes.**
 One 32-bit multiply and divide per measured character was enough for a fast typist to lose characters at 2.8 MHz. Skip it in the common case, and keep a typing test in the release checks.
+
+**L-052 · `[emu]` · XOR with a black pen draws nothing.**
+Frames and carets drawn with `modeXOR` and the default pen are invisible on a black background. Use a white pen (`SetSolidPenPat(15)`) there.
+
+**L-053 · `[emu]` · `wmClickCount` stays low unless the task mask asks for multi-clicks.**
+With `wmTaskMask = 0x1FFF` double-clicks were not counted. Count them from `when`, `where` and `GetDblTime()`.
+
+**L-054 · `[emu]` · Characters can vanish right after a scripted Shift-Return in the headless driver.**
+The same loss happens in a build that ignores Shift, so do not read it as an app bug. Compare against a known-good build before debugging.
