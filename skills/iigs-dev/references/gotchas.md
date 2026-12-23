@@ -192,3 +192,6 @@ Under a headless driver the failed build can look like a hang or timeout. Read t
 
 **L-057 · `[emu]` · Defining one function name twice, or calling a helper you removed, can hang ORCA/C in a headless build.**
 The compiler stops in the editor or monitor, so the driver only reports a timeout. A screen showing a COP or BRK dump is not proof of a compiler bug. Before bisecting, grep every new identifier for an existing definition and every removed one for remaining callers. Then bisect by building only that app with a short timeout; a good build takes seconds.
+
+**L-058 · `[emu]` · A load segment's code and static data may not pass 64 KB; going over looks like a hang.**
+The linker reports `Code exceeds code bank size`, then often many `Address is not in current bank`. Under a headless driver the build script stops before its end marker, so only a timeout shows. Give a large file several `segment` names, and allocate big buffers at run time instead of declaring them static. Test programs grow too: split them before adding checks.
