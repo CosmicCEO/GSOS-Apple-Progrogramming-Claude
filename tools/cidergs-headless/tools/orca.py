@@ -8,7 +8,7 @@ window shows ORCA.Sys16 first; pass others if your image differs.
 Use the machine at ZipGS 128 MHz (`m.speed(3, zip_mhz=128)`) after start(). Speed 0 ("unlimited") makes ORCA
 corrupt its own window after a few big compiles. See README, "Lessons".
 """
-import itertools, sys, time
+import itertools, re, sys, time
 from cgh import Cgh
 
 _ids = itertools.count(1)
@@ -16,6 +16,10 @@ _ids = itertools.count(1)
 
 class OrcaTimeout(TimeoutError):
     pass
+
+
+class OrcaBuildError(RuntimeError):
+    """The compiler or linker reported errors; the message holds the end of the shell output."""
 
 
 class Orca:
@@ -51,6 +55,16 @@ class Orca:
         self.m.hotkey("a", apple=True); self.m.run(frames=20)
         self.m.key(0x33); self.m.run(frames=60)       # ADB 0x33 = Delete
 
+    def _errors(self):
+        """Where RAM says "<n> errors found" with n > 0, as {(address, count)}. The shell stops a script there, so
+        the END marker never prints and, without this, a broken build only times out."""
+        out = set()
+        for word in ("error found", "errors found"):
+            for h in self.m.find(word, after=0, max=32):
+                mm = re.search(rb"\r *([1-9]\d*) $", self.m.peek(h["addr"] - 8, 8))   # line start: the compiler holds "1 error found." too
+                if mm: out.add((h["addr"], int(mm.group(1))))
+        return out
+
     def run(self, cmd, timeout_s=300.0, poll_frames=30, max_bytes=200000):
         """Run one shell command, wait for it to finish, return its output text.
 
@@ -66,12 +80,19 @@ class Orca:
         k = next(_ids); end = "END%dX" % k; w = self.script
         for line in ("delete %s" % w, "echo %s >%s" % (cmd, w), "echo echo %s >>%s" % (end, w), "filetype %s $B0 6" % w):
             m.type(line + "\r"); m.run(frames=30)       # one at a time: a warning line makes the shell drop typed-ahead keys
+        old = self._errors()              # stale copies of an earlier failure stay in RAM
         m.type("execute %s\r" % w)
         pat = "\r%s" % end          # not ...\r: echo keeps the space before ">>" in the file
         t0 = time.monotonic(); next_beat = 30
         while True:
             hits = [h["addr"] for h in m.find(pat, after=0, max=16)]
             if hits: break
+            bad = self._errors() - old
+            if bad:
+                m.run(frames=120)         # let the message finish
+                a = min(x for x, _ in bad)
+                tail = self._text(self._peek_range(max(0, a - 1500), a + 16))
+                raise OrcaBuildError("%r failed:\n%s" % (cmd, tail))
             if time.monotonic() - t0 > timeout_s:
                 raise OrcaTimeout("%r did not finish within %ss" % (cmd, timeout_s))
             m.run(frames=poll_frames)
