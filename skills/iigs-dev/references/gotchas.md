@@ -34,9 +34,6 @@ Symptom: `exec compall` → "unknown parameters on line". Fix: run `compall`, or
 **L-008 · `[emu]` · Run executables by name.**
 Linked programs (`mytest.exe`, …) are run by typing their names, not with `EXEC`.
 
-**L-012 · `[host]` · ProDOS source naming (staging rules).**
-Names ≤15 characters, no `_`; `my_long_name.h` → `MYLONGNAME.H`. Rewrite `#include` lines to match. Text uses CR line endings and ASCII only. File type `$B0` (source) with aux `$0008` = C, `$0006` = shell EXEC script; plain text `$04`.
-
 ## Toolbox headers
 
 **L-009 · `[emu]` · Toolbox macros collide with your identifiers.**
@@ -49,6 +46,9 @@ Fix: draw the underline yourself (`GetPen` then `LineTo`).
 
 **L-011 · `[emu]` · Window frame `0xD5E4` + `SetDataSize` + `TaskMaster`.**
 Gives title, close, zoom, grow, vertical scroll and move with working scroll, resize, zoom and move. Add `0x0800` (`fBScroll`) for a bottom scroll bar (`0xDDE4`). Your own layout width must follow the window if you want reflow on resize.
+
+**L-012 · `[host]` · ProDOS source naming (staging rules).**
+Names ≤15 characters, no `_`; `my_long_name.h` → `MYLONGNAME.H`. Rewrite `#include` lines to match. Text uses CR line endings and ASCII only. File type `$B0` (source) with aux `$0008` = C, `$0006` = shell EXEC script; plain text `$04`.
 
 **L-013 · `[emu]` · `SFGetFile` works after `startdesk(640)`.**
 No separate Standard File startup was needed.
@@ -126,10 +126,6 @@ A program started with `QuitGS` kept the previous program's menus (wrong titles,
 **L-036 · host · A relative `cwd` for the emulator driver mounts nothing.**
 The driver wrote relative disk paths for a relative `cwd`, so no disk mounted. Pass an absolute `cwd`.
 
-## Unchecked (do not rely on)
-
-`[verify]` real hardware; Memory Manager use under heavy load; speed; a ProDOS image built by your own tool and read only by your own tool (check it with an independent reader or by mounting it in GS/OS); Print Manager.
-
 **L-037 · `[emu]` · Do not read a length after freeing its buffer.**
 A write-buffer free helper cleared `len`, so `fwrite(...) == w.len` was always false and every Save reported failure. Save `want = w.len` first.
 
@@ -198,3 +194,10 @@ The linker reports `Code exceeds code bank size`, then often many `Address is no
 
 **L-059 · `[emu]` · The ORCA linker can write references to load segments that do not exist.**
 The build reports success, but the program stops at launch with system error `$1101`. Seen on a large multi-segment program; relinking and reordering did not help, reducing the number of symbols did (the trigger is not confirmed). Check the linked file's segment references after every build and fail the build on a bad one.
+
+## Unchecked (do not rely on)
+
+`[verify]` real hardware; Memory Manager use under heavy load; speed; a ProDOS image built by your own tool and read only by your own tool (check it with an independent reader or by mounting it in GS/OS); Print Manager.
+
+**L-060 · `[emu]` · `compile` run straight from the headless driver crashes into the monitor.**
+`Orca.run("compile x.cc keep=x")` showed `COP 92` then `BRK 00` and timed out, for a one-function library and for a `main` program, on 800 KB and 8 MB volumes. The same line in an EXEC file on the source volume, run as `Orca.run("execute build")`, compiled with 0 errors. Cause not traced. Always build through a script.

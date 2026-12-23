@@ -2,7 +2,7 @@
 
 A headless Apple IIgs emulator for scripts and agents. It is the CiderGS / KEGS 1.38 core with no window, no sound and no GUI, driven over JSON lines on stdin and stdout. It exists so a coding agent can build and test IIgs software (ORCA/C, GS/OS, ProDOS) without a person watching the screen.
 
-Status: **working prototype.** Boots GS/OS 6.0.x to the Finder, launches ProDOS BASIC from the Finder, types, clicks, reads the 80-column text screen and takes screenshots. About 60 times faster than real time. **Not yet checked:** a full ORCA/C compile and test run (needs a complete ORCA install image), real-hardware parity, sound, serial.
+Status: **working prototype.** Boots GS/OS 6.0.x to the Finder, launches ProDOS BASIC from the Finder, types, clicks, reads the 80-column text screen and takes screenshots. About 60 times faster than real time. Also builds with ORCA/C and runs test programs and desktop programs from the ORCA shell (needs a complete ORCA install image). **Not yet checked:** real-hardware parity, sound, serial.
 
 ## Build
 
@@ -97,7 +97,7 @@ with Cgh(rom="ROM03", disks=disks, speed=3) as m:     # disks are mounted as cop
     o = Orca(m).start()                               # boot, launch ORCA.Sys16, open Windows > Shell Window
     m.speed(3, zip_mhz=128)                           # required for ORCA, see "Speed"
     o.run("prefix :MYPROJ:SRC")
-    print(o.run("execute compall"))                   # returns the command's output text
+    print(o.run("execute compall"))                   # returns the output text; compile only through an EXEC file
     print(o.run("mytests.exe"))                       # "120 checks, 0 failed"
 ```
 
