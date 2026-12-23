@@ -136,7 +136,7 @@ The shell prefix resets to `/` after a quit and typing the next command can fail
 Send raw key codes: Option 0x3A down, arrow 0x3B down/up, Option up.
 
 **L-040 · `[emu]` · Menu item ids 250-254 are reserved system-edit ids.**
-Use other ids for your own Undo/Redo. (Whether this alone fixes Undo is unconfirmed; see the GSX repo L-040.)
+Use other ids for your own Undo/Redo. (Whether this alone fixes Undo is unconfirmed.)
 
 **L-041 · `[emu]` · A nested event loop clobbers the event record you still need.**
 A menu handler opened a modal window with its own `TaskMaster` loop, then passed `wmTaskData >> 16` from the same record to `HiliteMenu`; the junk menu id drew garbage over the menu bar. Copy what you need from the event record before anything that can poll events.
