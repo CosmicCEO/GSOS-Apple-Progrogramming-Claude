@@ -195,3 +195,6 @@ The compiler stops in the editor or monitor, so the driver only reports a timeou
 
 **L-058 · `[emu]` · A load segment's code and static data may not pass 64 KB; going over looks like a hang.**
 The linker reports `Code exceeds code bank size`, then often many `Address is not in current bank`. Under a headless driver the build script stops before its end marker, so only a timeout shows. Give a large file several `segment` names, and allocate big buffers at run time instead of declaring them static. Test programs grow too: split them before adding checks.
+
+**L-059 · `[emu]` · The ORCA linker can write references to load segments that do not exist.**
+The build reports success, but the program stops at launch with system error `$1101`. Seen on a large multi-segment program; relinking and reordering did not help, reducing the number of symbols did (the trigger is not confirmed). Check the linked file's segment references after every build and fail the build on a bad one.
