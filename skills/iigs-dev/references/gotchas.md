@@ -201,3 +201,9 @@ The build reports success, but the program stops at launch with system error `$1
 
 **L-060 · `[emu]` · `compile` run straight from the headless driver crashes into the monitor.**
 `Orca.run("compile x.cc keep=x")` showed `COP 92` then `BRK 00` and timed out, for a one-function library and for a `main` program, on 800 KB and 8 MB volumes. The same line in an EXEC file on the source volume, run as `Orca.run("execute build")`, compiled with 0 errors. Cause not traced. Always build through a script.
+
+**L-061 · `[emu]` · `#pragma optimize -1` can miscompile; mask 21 is a safe start (ORCA/C 2.3.0 B1).**
+On a large program, `-1` hung a test suite at run time. Bit 32 (loop invariants) and bit 8 (no stack repair) each did so on their own; bit 2 (native peephole) has a documented `%` bug and some masks with it failed with "Relative address out of range". `#pragma optimize 21` (intermediate peephole, registers, common subexpressions) passed every suite, ran 8 to 16 % faster and made code about 19 % smaller. Run the device tests with whatever mask you pick.
+
+**L-062 · `[emu]` · A `double` in a variable is IEEE binary64; only parameters travel as SANE extended.**
+Encoding or decoding doubles by arithmetic (`frexp`, `ldexp`) is very slow. Copy the 8 bytes through a `static union { double d; unsigned char b[8]; }` instead. Assign a parameter to the union member first. NaN, -0 and subnormals were not tested on the device.
