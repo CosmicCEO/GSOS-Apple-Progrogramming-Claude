@@ -71,6 +71,14 @@ class Boot(unittest.TestCase):
             r = m.wait_text("\n5\n", max_frames=600)
             self.assertTrue(r["found"], r["text"])
 
+    def test_watch_times_changes_from_the_mark(self):
+        with self.machine() as m:
+            m.run(seconds=5)
+            m.mark(); still = m.watch(max=60, quiet=30, ignore=640 * 400)    # nothing can exceed the whole picture
+            self.assertEqual((still["first"], still["last"], still["settled"]), (-1, -1, True))
+            m.mark(); r = m.watch(max=30, quiet=30, ignore=-1)               # everything counts: first frame
+            self.assertEqual((r["first"], r["frames"], r["settled"]), (1, 30, False))
+
     def test_hard_reset_reboots(self):
         with self.machine() as m:
             m.run(seconds=45); m.reset(); m.run(seconds=45)

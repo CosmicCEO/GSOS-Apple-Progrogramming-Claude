@@ -78,6 +78,10 @@ class Cgh:
     def screen(self): return self.cmd("screen")["text"]
     def status(self): return self.cmd("status")
     def png(self, path): return self.cmd("png", path=os.path.abspath(path))
+    def mark(self): return self.cmd("mark")
+    def watch(self, max=3600, quiet=120, ignore=60):
+        """Run until the picture stops changing. first/last: frames since mark() to the first/last change, -1 if none."""
+        return self.cmd("watch", max=max, quiet=quiet, ignore=ignore)
     def mount(self, path, slot=7, drive=1): return self.cmd("mount", path=os.path.abspath(path), slot=slot, drive=drive)
     def speed(self, value, zip_mhz=None):
         return self.cmd("speed", value=value, **({} if zip_mhz is None else {"zip_mhz": zip_mhz}))

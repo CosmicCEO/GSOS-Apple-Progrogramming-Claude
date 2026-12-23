@@ -53,6 +53,7 @@ One JSON object per line in, one per line out. Replies always contain `"ok"`; on
 | `screen` | | `text` (80-column text page, 24 lines), `shr` (super-hires on), `text_mode`. |
 | `wait_text` | `text`, `max_frames` (3600) | Run until `text` is on the text screen. Reply has `found` and the last screen. |
 | `png` | `path` | Screenshot (704x528, RGB). |
+| `mark`, `watch` | `max`, `quiet`, `ignore` | `mark` saves the picture. `watch` runs until it is still for `quiet` frames and replies `first` and `last` change in frames since the mark (-1 if none). Changes of `ignore` pixels or fewer do not count. |
 | `mount` / `eject` | `slot` (5-7), `drive` (1-), `path` | Insert or remove a disk image while running. |
 | `reset` | | Hard reset (RAM cleared, BRAM kept). |
 | `peek` | `addr`, `len` (max 4096) | Read emulated RAM (fast RAM below the installed size, or `$E00000-$E1FFFF`). Reply `hex`. |

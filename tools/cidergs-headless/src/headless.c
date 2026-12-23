@@ -185,6 +185,32 @@ static void do_status(void)
 	fputs("}}\n", g_out); fflush(g_out);
 }
 
+// ---- redraw watch: the 640x400 picture inside the border, compared with a saved copy ----
+static unsigned int g_mark[640 * 400];
+static unsigned g_mark_vbl = 0;
+
+static int take_mark(void)
+{
+	Kimage *k = &g_mainwin_kimage;
+	int y;
+	if(k->a2_width_full < 672 || k->a2_height_full < 432) return 1;
+	for(y = 0; y < 400; y++) memcpy(&g_mark[y * 640], &k->wptr[(y + 32) * k->a2_width_full + 32], 640 * 4);
+	return 0;
+}
+
+// pixels that differ from the mark
+static long mark_diff(void)
+{
+	Kimage *k = &g_mainwin_kimage;
+	long n = 0;
+	int x, y;
+	for(y = 0; y < 400; y++) {
+		const unsigned int *a = &g_mark[y * 640], *b = &k->wptr[(y + 32) * k->a2_width_full + 32];
+		if(memcmp(a, b, 640 * 4)) for(x = 0; x < 640; x++) n += a[x] != b[x];
+	}
+	return n;
+}
+
 static void handle(Json *j)
 {
 	const char *cmd = jstring(j, "cmd"), *s;
@@ -286,6 +312,24 @@ static void handle(Json *j)
 			run_frames(4); n += 4;
 		}
 		reply_screen(1, found, n);
+	} else if(!strcmp(cmd, "mark")) {	// remember the picture; "watch" times changes from here
+		if(take_mark()) { reply_err("no picture yet"); return; }
+		g_mark_vbl = g_vbl_count; reply_ok_frames(0);
+	} else if(!strcmp(cmd, "watch")) {	// run until the picture is still for "quiet" frames, at most "max"
+		long max = (long)jnum(j, "max", 3600), quiet = (long)jnum(j, "quiet", 120), ignore = (long)jnum(j, "ignore", 60);
+		long i, idle = 0, first = -1, last = -1;
+		for(i = 0; i < max && idle < quiet; i++) {
+			if(run_frames(1)) break;
+			idle++;
+			if(mark_diff() > ignore) {
+				last = (long)(g_vbl_count - g_mark_vbl);
+				if(first < 0) first = last;
+				take_mark(); idle = 0;
+			}
+		}
+		fprintf(g_out, "{\"ok\":true,\"first\":%ld,\"last\":%ld,\"frames\":%ld,\"settled\":%s,\"fatal\":%d}\n",
+			first, last, i, idle >= quiet ? "true" : "false", g_fatal);
+		fflush(g_out);
 	} else if(!strcmp(cmd, "png")) {
 		Kimage *k = &g_mainwin_kimage;
 		s = jstring(j, "path");
