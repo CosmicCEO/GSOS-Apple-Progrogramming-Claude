@@ -207,3 +207,6 @@ On a large program, `-1` hung a test suite at run time. Bit 32 (loop invariants)
 
 **L-062 · `[emu]` · A `double` in a variable is IEEE binary64; only parameters travel as SANE extended.**
 Encoding or decoding doubles by arithmetic (`frexp`, `ldexp`) is very slow. Copy the 8 bytes through a `static union { double d; unsigned char b[8]; }` instead. Assign a parameter to the union member first. NaN, -0 and subnormals were not tested on the device.
+
+**L-063 · `[emu]` · A stack overflow can show up as a window that stops drawing, with every test passing.**
+A desktop program on the default 4 KB stack had little margin. One extra level of calls (with a small struct local) left the window undrawn after a full repaint; no error, and the test programs, which have their own stacks, passed. `#pragma stacksize 8192` in the main file fixed it. After a change that deepens a call chain, look at the screen after a full repaint, and keep a screenshot test of one.
